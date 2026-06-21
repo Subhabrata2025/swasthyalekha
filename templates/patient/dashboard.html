@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="window p-3">
+<h4>Patient Dashboard</h4>
+<div class="row g-2">
+<div class="col-md-3"><b>Patient ID</b><input class="form-control" value="{{ patient.registration_no }}" readonly></div>
+<div class="col-md-3"><b>Patient Name</b><input class="form-control" value="{{ patient.name }}" readonly></div>
+<div class="col-md-3"><b>Phone</b><input class="form-control" value="{{ patient.mobile }}" readonly></div>
+<div class="col-md-3"><a href="{{ url_for('patient_book') }}" class="btn btn-primary mt-4">Book Appointment</a></div>
+</div>
+<div class="blue-band mt-3">Appointment History</div>
+<div class="mb-2">
+<a href="{{ url_for('patient_prescriptions') }}" class="btn btn-success btn-sm">View My Prescriptions</a>
+<a href="{{ url_for('patient_test_report') }}" class="btn btn-info btn-sm">Test Reports</a>
+</div>
+<table class="table table-sm bg-white">
+<tr><th>Appointment ID</th><th>Date</th><th>Time</th><th>Doctor</th><th>Status</th><th>Action</th></tr>
+{% for a in appts %}
+<tr>
+<td>{{ a.appointment_no }}</td>
+<td>{{ a.appointment_date|safe_date }}</td>
+<td>{{ a.appointment_time|safe_date('%H:%M') }}</td>
+<td>{{ a.doctor_name }}</td>
+<td>{{ a.status }}</td>
+<td>
+{% if a.status != 'Cancelled' and a.status != 'Registered' %}
+<a href="{{ url_for('patient_edit_appointment', appointment_id=a.id) }}" class="btn btn-sm btn-warning">Update</a>
+<a href="{{ url_for('patient_cancel_appointment', appointment_id=a.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Cancel this appointment?')">Cancel</a>
+{% endif %}
+</td>
+</tr>
+{% endfor %}
+</table>
+<div class="blue-band mt-3">Vitals of Patient Last 3 Visits</div>
+<div class="row g-2">{% for v in visits %}<div class="col-md-4"><div class="mini-box">Visit Date {{ v.visit_date|safe_date }}<br>HT {{ v.height }} WT {{ v.weight }} BP {{ v.bp }} Pulse {{ v.pulse }} Temp {{ v.temp }}</div></div>{% endfor %}</div>
+<div class="blue-band mt-3">Test Done of Patient Last 3 Visits</div>
+<div class="row">{% for v in visits %}<div class="col-md-4"><table class="table table-sm bg-white">{% for t in v.tests %}<tr><td>{{ t.test_name }}</td><td>{{ t.comment }}</td></tr>{% endfor %}</table></div>{% endfor %}</div>
+<div class="blue-band mt-3">Medicine Advised of Patient Last 3 Visits</div>
+<div class="row">{% for v in visits %}<div class="col-md-4"><table class="table table-sm bg-white">{% for m in v.meds %}<tr><td>{{ m.medicine_name }}</td><td>{{ m.dosage }}</td></tr>{% endfor %}</table></div>{% endfor %}</div>
+</div>
+{% endblock %}

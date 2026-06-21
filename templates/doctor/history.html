@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="window p-3">
+<h4>Review Patient / Search History</h4>
+<form method="get" class="row g-2">
+<div class="col-md-10"><input name="q" value="{{ q }}" class="form-control" placeholder="Search by Patient ID / Registration No / Mobile No"></div>
+<div class="col-md-2"><button class="btn btn-primary">Search</button></div>
+</form>
+{% if patients and not selected %}
+<table class="table bg-white mt-3">
+<tr><th>Name</th><th>Reg</th><th>Mobile</th><th>Action</th></tr>
+{% for p in patients %}
+<tr><td>{{ p.name }}</td><td>{{ p.registration_no }}</td><td>{{ p.mobile }}</td><td><div class="action-stack">
+<a href="{{ url_for('clinical_form', patient_id=p.id) }}" class="btn btn-sm btn-primary">Clinical</a>
+<a href="{{ url_for('edit_patient', patient_id=p.id) }}" class="btn btn-sm btn-warning">Edit</a>
+<a href="{{ url_for('test_report', patient_id=p.id) }}" class="btn btn-sm btn-info">Test Report</a>
+</div></td></tr>
+{% endfor %}
+</table>
+{% endif %}
+{% if selected %}
+<h5 class="mt-3">{{ selected.name }} - {{ selected.registration_no }}</h5>
+<div class="mb-2">
+<a href="{{ url_for('clinical_form', patient_id=selected.id) }}" class="btn btn-sm btn-primary">New Clinical Entry</a>
+<a href="{{ url_for('edit_patient', patient_id=selected.id) }}" class="btn btn-sm btn-warning">Edit Patient Registration</a>
+<a href="{{ url_for('test_report', patient_id=selected.id) }}" class="btn btn-sm btn-info">Test Reports</a>
+</div>
+<table class="table bg-white">
+<tr><th>Date</th><th>Vitals</th><th>Prescription</th></tr>
+{% for v in visits %}
+<tr><td>{{ v.visit_date|safe_date }}</td><td>{{ v.bp }} {{ v.pulse }} {{ v.temp }}</td><td><a class="btn btn-sm btn-primary" href="{{ url_for('prescription', visit_id=v.id) }}">View</a> <a class="btn btn-sm btn-warning" href="{{ url_for('edit_visit', visit_id=v.id) }}">Edit Clinical</a></td></tr>
+{% else %}
+<tr><td colspan="3" class="text-center text-muted">No visits found.</td></tr>
+{% endfor %}
+</table>
+{% endif %}
+</div>
+{% endblock %}

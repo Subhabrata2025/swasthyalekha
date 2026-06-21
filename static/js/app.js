@@ -1,0 +1,1 @@
+console.log('Clinic Appointment Software loaded');

@@ -1,0 +1,1 @@
+Doctor dashboard updated with date-range filtered age-wise bar chart and male/female pie chart. Existing functionality preserved.

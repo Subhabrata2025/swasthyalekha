@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title-row">
+    <div>
+        <h2>Test Report Center</h2>
+        <p>{{ patient.name }} / {{ patient.registration_no }} / {{ patient.mobile }}</p>
+    </div>
+    {% if uploaded_by == 'Doctor' %}
+    <a href="{{ url_for('history') }}" class="modern-primary-link">Back to Review</a>
+    {% else %}
+    <a href="{{ url_for('patient_dashboard') }}" class="modern-primary-link">Back to Dashboard</a>
+    {% endif %}
+</div>
+
+<div class="test-report-layout">
+    <div class="glass-panel">
+        <div class="panel-title">
+            <div>
+                <h3>Doctor Advised Tests</h3>
+                <p>Select a test to fill/upload report</p>
+            </div>
+        </div>
+
+        <div class="test-list">
+            {% for t in advised_tests %}
+            <button type="button"
+                    class="test-item"
+                    data-test-id="{{ t.id }}"
+                    data-test-name="{{ t.test_name }}"
+                    onclick="selectTestFromButton(this)">
+                <div>
+                    <b>{{ t.test_name }}</b>
+                    <span>{{ t.visit_date|safe_date }}</span>
+                </div>
+                <small>Select</small>
+            </button>
+            {% else %}
+            <div class="empty-card">No advised test found.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="glass-panel">
+        <div class="panel-title">
+            <div>
+                <h3>Enter / Upload Report</h3>
+                <p>PDF, JPG, JPEG or PNG accepted</p>
+            </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="modern-form">
+            <input type="hidden" name="advised_test_id" id="advised_test_id">
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label>Test Name</label>
+                    <input name="test_name" id="test_name" class="form-control" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label>Report Date</label>
+                    <input name="report_date" type="date" value="{{ today }}" class="form-control">
+                </div>
+
+                <div class="col-md-3">
+                    <label>Status</label>
+                    <select name="is_abnormal" class="form-select">
+                        <option value="0">Normal</option>
+                        <option value="1">Abnormal</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label>Result</label>
+                    <textarea name="result" class="form-control" rows="4"></textarea>
+                </div>
+
+                <div class="col-md-6">
+                    <label>Normal Range</label>
+                    <textarea name="normal_range" class="form-control" rows="4"></textarea>
+                </div>
+
+                <div class="col-md-12">
+                    <label>Remarks</label>
+                    <textarea name="remarks" class="form-control" rows="3"></textarea>
+                </div>
+
+                <div class="col-md-12">
+                    <label>Upload Report File</label>
+                    <input type="file" name="report_file" class="form-control file-control" accept=".pdf,.jpg,.jpeg,.png">
+                </div>
+            </div>
+
+            <div class="text-end mt-4">
+                <button class="btn btn-primary">Save Test Report</button>
+                {% if uploaded_by == 'Doctor' %}
+                <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">Exit</a>
+                {% else %}
+                <a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary">Exit</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modern-section mt-4">
+    <div class="section-heading">
+        <div>
+            <h3>Uploaded Test Reports</h3>
+            <p>Accessible from both Doctor and Patient portals</p>
+        </div>
+    </div>
+
+    <div class="report-card-grid">
+        {% for r in reports %}
+        <div class="uploaded-report-card">
+            <div class="report-icon">🧪</div>
+            <div class="report-body">
+                <h5>{{ r.test_name }}</h5>
+                <p><b>Report Date:</b> {{ r.report_date|safe_date }}</p>
+                <p><b>Advised Date:</b> {{ r.advised_date|safe_date }}</p>
+                <p><b>Result:</b> {{ r.result or '-' }}</p>
+                <p><b>Remarks:</b> {{ r.remarks or '-' }}</p>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <span class="status-chip">{{ r.uploaded_by }}</span>
+                    {% if r.file_name %}
+                    <a target="_blank" href="{{ url_for('uploaded_test_report', filename=r.file_name) }}" class="btn btn-sm btn-success">View File</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-card">No uploaded test report found.</div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function selectTestFromButton(btn){
+    document.getElementById('advised_test_id').value = btn.dataset.testId;
+    document.getElementById('test_name').value = btn.dataset.testName;
+    document.getElementById('test_name').focus();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard-pro">
+
+    <div class="dashboard-hero">
+        <div>
+            <span class="eyebrow">Clinic Overview</span>
+            <h2>Doctor Dashboard</h2>
+            <p>Track appointments, registered patients, diagnosis, tests and medicines in one clean view.</p>
+        </div>
+        <div class="hero-actions">
+            <a href="{{ url_for('register_patient') }}" class="btn btn-light shadow-sm">+ New Patient</a>
+            <a href="{{ url_for('history') }}" class="btn btn-outline-light">Review Patient</a>
+        </div>
+    </div>
+
+    <form class="dashboard-filter-card" method="get">
+        <div class="filter-title">
+            <b>Date Range Filter</b>
+            <small>{{ start }} to {{ end }}</small>
+        </div>
+        <div>
+            <label>From Date</label>
+            <input type="date" name="from" value="{{ start }}" class="form-control">
+        </div>
+        <div>
+            <label>To Date</label>
+            <input type="date" name="to" value="{{ end }}" class="form-control">
+        </div>
+        <button class="btn btn-primary">Apply</button>
+        <a href="{{ url_for('masters_index') }}" class="btn btn-outline-secondary">Masters</a>
+    </form>
+
+    <div class="dashboard-stat-grid">
+        <div class="dashboard-stat-card appointment">
+            <div class="stat-icon">📅</div>
+            <div>
+                <span>Appointments</span>
+                <b>{{ appointments|length }}</b>
+            </div>
+        </div>
+        <div class="dashboard-stat-card patient">
+            <div class="stat-icon">👥</div>
+            <div>
+                <span>Registered Patients</span>
+                <b>{{ patients|length }}</b>
+            </div>
+        </div>
+        <div class="dashboard-stat-card test">
+            <div class="stat-icon">🧪</div>
+            <div>
+                <span>Tests Given</span>
+                <b>{{ test_counts|length }}</b>
+            </div>
+        </div>
+        <div class="dashboard-stat-card medicine">
+            <div class="stat-icon">💊</div>
+            <div>
+                <span>Medicines Prescribed</span>
+                <b>{{ med_counts|length }}</b>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-chart-grid">
+        <div class="dashboard-card chart-card">
+            <div class="dashboard-card-head">
+                <div>
+                    <h3>Age Group of Registered Patients</h3>
+                    <p>Age-wise distribution within selected date range</p>
+                </div>
+                <span class="count-pill">Bar Chart</span>
+            </div>
+            <div class="chart-box">
+                <canvas id="ageGroupChart"></canvas>
+            </div>
+        </div>
+
+        <div class="dashboard-card chart-card">
+            <div class="dashboard-card-head">
+                <div>
+                    <h3>Registered Patient Ratio</h3>
+                    <p>Male / Female ratio within selected date range</p>
+                </div>
+                <span class="count-pill green">Pie Chart</span>
+            </div>
+            <div class="chart-box pie-box">
+                <canvas id="genderPieChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <div class="dashboard-card-head">
+            <div>
+                <h3>Appointment List</h3>
+                <p>Scheduled patients for selected date range</p>
+            </div>
+            <span class="count-pill">{{ appointments|length }} Records</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Appointment ID</th>
+                        <th>Patient ID</th>
+                        <th>Patient</th>
+                        <th>Age/Sex</th>
+                        <th>Phone</th>
+                        <th>Date/Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for a in appointments %}
+                    <tr>
+                        <td><span class="id-pill blue-id">{{ a.appointment_no }}</span></td>
+                        <td>{{ a.registration_no }}</td>
+                        <td>
+                            <div class="patient-cell">
+                                <span class="avatar-dot">{{ a.patient_name[:1] if a.patient_name else 'P' }}</span>
+                                <b>{{ a.patient_name }}</b>
+                            </div>
+                        </td>
+                        <td>{{ a.age }} / {{ a.gender }}</td>
+                        <td>{{ a.mobile }}</td>
+                        <td>
+                            <b>{{ a.appointment_date | safe_date }}</b><br>
+                            <small>{{ a.appointment_time | safe_date("%H:%M") }}</small>
+                        </td>
+                        <td><span class="soft-status">{{ a.status }}</span></td>
+                        <td>
+                            <a class="btn btn-sm btn-success" href="{{ url_for('register_from_appointment', appointment_id=a.id) }}">Register</a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="8" class="empty-state">No appointments found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="dashboard-two-col">
+        <div class="dashboard-card">
+            <div class="dashboard-card-head">
+                <div>
+                    <h3>Registered Patient List</h3>
+                    <p>Patients registered in selected date range</p>
+                </div>
+                <span class="count-pill green">{{ patients|length }} Records</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Phone</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for p in patients %}
+                        <tr>
+                            <td><span class="id-pill green-id">{{ p.registration_no }}</span></td>
+                            <td><b>{{ p.name }}</b><br><small>{{ p.registered_on | safe_date }}</small></td>
+                            <td>{{ p.age }}</td>
+                            <td>{{ p.mobile }}</td>
+                            <td>
+                                <div class="action-stack">
+                                    <a class="btn btn-sm btn-primary" href="{{ url_for('clinical_form', patient_id=p.id) }}">Clinical</a>
+                                    <a class="btn btn-sm btn-warning" href="{{ url_for('edit_patient', patient_id=p.id) }}">Edit</a>
+                                    <a class="btn btn-sm btn-info" href="{{ url_for('test_report', patient_id=p.id) }}">Test Report</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="empty-state">No registered patient found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="dashboard-report-column">
+            <div class="mini-report-card">
+                <h4>Count of Test Given</h4>
+                <table class="table table-sm dashboard-mini-table">
+                    {% for x in test_counts %}
+                    <tr><td>{{ x.test_name }}</td><td><b>{{ x.count }}</b></td></tr>
+                    {% else %}
+                    <tr><td class="empty-state">No test found.</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="mini-report-card">
+                <h4>Count of Diagnosis</h4>
+                <table class="table table-sm dashboard-mini-table">
+                    {% for x in diag_counts %}
+                    <tr><td>{{ x.diagnosis }}</td><td><b>{{ x.count }}</b></td></tr>
+                    {% else %}
+                    <tr><td class="empty-state">No diagnosis found.</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="mini-report-card">
+                <h4>Count of Medicine Prescribed</h4>
+                <table class="table table-sm dashboard-mini-table">
+                    {% for x in med_counts %}
+                    <tr><td>{{ x.medicine_name }}</td><td><b>{{ x.count }}</b></td></tr>
+                    {% else %}
+                    <tr><td class="empty-state">No medicine found.</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ageChartData = {{ age_chart_data|tojson }};
+const genderChartData = {{ gender_chart_data|tojson }};
+
+const ageCtx = document.getElementById('ageGroupChart');
+if (ageCtx) {
+    new Chart(ageCtx, {
+        type: 'bar',
+        data: {
+            labels: ageChartData.map(row => row.range),
+            datasets: [{
+                label: 'Registered Patients',
+                data: ageChartData.map(row => row.count),
+                borderRadius: 10,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: ctx => 'Patients: ' + ctx.parsed.y } }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { weight: '700' } } },
+                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(148,163,184,0.18)' } }
+            }
+        }
+    });
+}
+
+const genderCtx = document.getElementById('genderPieChart');
+if (genderCtx) {
+    new Chart(genderCtx, {
+        type: 'doughnut',
+        data: {
+            labels: genderChartData.map(row => row.gender),
+            datasets: [{
+                data: genderChartData.map(row => row.count),
+                borderWidth: 4,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } },
+                tooltip: { callbacks: { label: ctx => ctx.label + ': ' + ctx.parsed + ' patients' } }
+            }
+        }
+    });
+}
+</script>
+
+{% endblock %}

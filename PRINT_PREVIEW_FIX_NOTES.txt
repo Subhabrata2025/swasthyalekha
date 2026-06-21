@@ -1,0 +1,5 @@
+Print Preview fix:
+- Save now stores returned visit_id in the same clinical form.
+- Save button stays on the same clinical screen.
+- Save & Print Preview saves current data first and opens the exact same saved visit_id.
+- Cache-buster added to preview URL to avoid stale browser page.

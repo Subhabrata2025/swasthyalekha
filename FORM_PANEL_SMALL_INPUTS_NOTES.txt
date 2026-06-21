@@ -1,0 +1,1 @@
+Design-only update: appointment top panels placed side-by-side; top panel textboxes made smaller; clinical entry and edit registration textbox sizes reduced. Functionality unchanged.

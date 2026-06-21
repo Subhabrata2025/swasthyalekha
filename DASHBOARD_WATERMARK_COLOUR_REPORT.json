@@ -1,0 +1,10 @@
+{
+  "python_compile": "OK",
+  "jinja_parse": "OK",
+  "design_update": {
+    "watermark_svg_created": true,
+    "dashboard_css_added": true,
+    "smaller_textbox_css_added": true,
+    "functionality_unchanged": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "python_compile": "OK",
+  "jinja_parse": "OK",
+  "button_changes": {
+    "add_button_highlighted": true,
+    "delete_button_light": true,
+    "delete_before_fields": true
+  }
+}

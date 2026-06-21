@@ -1,0 +1,10 @@
+{
+  "python_compile": "OK",
+  "jinja_parse": "OK",
+  "design_update": {
+    "appointment_top_panels_side_by_side": true,
+    "clinical_small_inputs_class": true,
+    "edit_registration_small_class": true,
+    "functionality_unchanged": true
+  }
+}

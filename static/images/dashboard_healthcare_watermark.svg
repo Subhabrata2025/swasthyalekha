@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
+  <defs>
+    <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#0F4C81"/>
+      <stop offset="55%" stop-color="#1E88E5"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <filter id="softShadow">
+      <feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#0F4C81" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <circle cx="450" cy="450" r="360" fill="none" stroke="url(#g1)" stroke-width="34" opacity="0.85"/>
+  <circle cx="450" cy="450" r="282" fill="none" stroke="#0F4C81" stroke-width="12" opacity="0.45"/>
+  <g filter="url(#softShadow)">
+    <rect x="395" y="180" width="110" height="540" rx="30" fill="url(#g1)"/>
+    <rect x="180" y="395" width="540" height="110" rx="30" fill="url(#g1)"/>
+  </g>
+  <path d="M244 620 C318 540, 398 542, 450 613 C508 691, 604 705, 680 588" fill="none" stroke="#0F4C81" stroke-width="28" stroke-linecap="round" opacity="0.75"/>
+  <path d="M238 292 h260 c76 0 132 56 132 132 v142" fill="none" stroke="#1E88E5" stroke-width="26" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="630" cy="586" r="44" fill="#0F4C81" opacity="0.9"/>
+  <path d="M276 742 h348" stroke="#0F4C81" stroke-width="22" stroke-linecap="round" opacity="0.68"/>
+  <text x="450" y="818" font-family="Arial, sans-serif" font-size="48" font-weight="800" fill="#0F4C81" text-anchor="middle" opacity="0.82">CLINIC EMR</text>
+</svg>

@@ -1,0 +1,1 @@
+Only design changed for appointment.html and doctor/register_patient.html. Functionality preserved. Textboxes are smaller and layout is more compact.

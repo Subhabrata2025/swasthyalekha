@@ -1,0 +1,1 @@
+Design-only update: compact clinical entry form, compact doctor/patient test report forms, smaller textboxes, and removed default doctor username/password from login page. Functionality preserved.

@@ -1,0 +1,9 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+body{font-family:Inter,sans-serif;background:#f5f7fa}
+.navbar,.sidebar,.topbar{background:#0F4C81!important}
+.card,.window,.panel{border:none;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.btn-primary{background:#0F4C81;border-color:#0F4C81}
+.table thead th{background:#eef4fb;color:#0F4C81}
+.form-control,.form-select{border-radius:10px}
+.stat-card{background:white;border-left:5px solid #1E88E5;padding:16px;border-radius:12px}

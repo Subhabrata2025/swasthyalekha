@@ -1,0 +1,10 @@
+{
+  "python_compile": "OK",
+  "jinja_parse": "OK",
+  "clinical_preview_fix": {
+    "uses_mutable_visitId": true,
+    "updates_visitId_after_save": true,
+    "preview_uses_saved_visit": true,
+    "save_stays_on_form": true
+  }
+}

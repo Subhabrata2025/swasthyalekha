@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="window p-3">
+<h4>My Prescriptions</h4>
+<table class="table table-bordered bg-white">
+<thead>
+<tr><th>Visit Date</th><th>Doctor</th><th>Report</th></tr>
+</thead>
+<tbody>
+{% for v in visits %}
+<tr>
+<td>{{ v.visit_date|safe_date }}</td>
+<td>{{ v.doctor_name }}</td>
+<td>
+<a class="btn btn-sm btn-primary" href="{{ url_for('patient_prescription_view', visit_id=v.id) }}">View Prescription</a>
+<a class="btn btn-sm btn-success" href="{{ url_for('patient_prescription_pdf', visit_id=v.id) }}">Download PDF</a>
+</td>
+</tr>
+{% else %}
+<tr><td colspan="3" class="text-center text-muted">No prescription found.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<div class="text-end"><a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary">Exit</a></div>
+</div>
+{% endblock %}

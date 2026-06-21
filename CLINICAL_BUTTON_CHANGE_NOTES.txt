@@ -1,0 +1,1 @@
+Clinical entry button update: Add button highlighted, Delete button changed to light style, and Delete button moved before input fields.

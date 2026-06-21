@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="prescription bg-white p-4 mx-auto">
+<div class="text-center mb-3"><h4>{{ doctor.clinic_name }}</h4><small>{{ doctor.clinic_address }}</small></div>
+<table class="table table-bordered">
+<tr><td><b>{{ patient.name }}</b><br>{{ patient.age }} YEAR {{ patient.gender }}</td><td><b>REG NO</b> {{ patient.registration_no }}</td><td><b>DATE</b> {{ visit.visit_date|safe_date }}</td></tr>
+<tr><td>WEIGHT {{ visit.weight }}</td><td>HEIGHT {{ visit.height }}</td><td>BP {{ visit.bp }} &nbsp; PULSE {{ visit.pulse }} &nbsp; TEMP {{ visit.temp }}</td></tr>
+<tr><td colspan="3"><b>CHIEF COMPLAINT</b><br>{% for c in complaints %}{{ c.complaint }} {{ c.duration }}<br>{% endfor %}</td></tr>
+<tr><td colspan="2"><b>CLINICAL FINDINGS</b><br>{% for f in findings %}{{ f.finding }}<br>{% endfor %}</td><td><b>ALLERGY</b><br>{% for a in allergies %}{{ a.allergy }}<br>{% endfor %}</td></tr>
+<tr><td colspan="3"><b>DIAGNOSIS</b><br>{% for d in diagnoses %}{{ d.diagnosis }} {{ d.comment }}<br>{% endfor %}</td></tr>
+<tr><td colspan="3"><b>MEDICINE NAME / DOSAGE / FREQUENCY / TIMING / DURATION</b><br>{% for m in meds %}{{ m.medicine_name }} - {{ m.dosage }} - {{ m.frequency }} - {{ m.schedule_time }} - {{ m.duration }}<br>{% endfor %}</td></tr>
+<tr><td><b>ADVISE</b><br>{% for a in advises %}{{ a.advice }}<br>{% endfor %}</td><td><b>DIET</b><br>{% for d in diets %}{{ d.diet }}<br>{% endfor %}</td><td><b>TEST NEEDED</b><br>{% for t in tests %}{{ t.test_name }}<br>{% endfor %}</td></tr>
+<tr><td>REVIEW AFTER</td><td colspan="2" class="text-end">DOCTOR'S SIGNATURE __________________</td></tr>
+</table>
+<div class="text-end">
+<a class="btn btn-success" href="{{ url_for('prescription_whatsapp', visit_id=visit.id) }}">Send on WhatsApp</a>
+<a class="btn btn-primary" href="{{ url_for('prescription_pdf', visit_id=visit.id) }}">Export PDF</a>
+<button class="btn btn-secondary" onclick="window.print()">Print</button>
+</div>
+</div>
+{% endblock %}

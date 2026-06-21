@@ -1,0 +1,10 @@
+{
+  "python_compile": "OK",
+  "jinja_parse": "OK",
+  "button_layout": {
+    "header_add_removed": true,
+    "row_delete_recall_add_order": true,
+    "add_highlighted": true,
+    "delete_light": true
+  }
+}

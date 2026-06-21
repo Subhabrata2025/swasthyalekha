@@ -1,0 +1,13 @@
+FULL CODE UPDATE DONE
+
+1. Cancel appointment deletes appointment record so it disappears from appointment list.
+2. Doctor dashboard appointment panel shows only Scheduled appointments.
+3. Registered appointments move out of appointment panel and appear in registered patient list.
+4. Public appointment page can Find/Update/Cancel by APPO ID + registered mobile.
+5. Save Appointment stays on appointment form. Exit returns to main login.
+6. New Patient ID/PAT ID is auto-generated; user cannot type it.
+7. Appointment ID/APPO ID is auto-generated; user cannot type it.
+8. Doctor registration save stays on registration form. Exit returns to dashboard.
+9. Clinical Save stays on clinical form.
+10. Print Preview saves latest clinical data first, then opens prescription with latest saved data.
+11. Clinical and Test Report buttons removed from Appointment List panel.

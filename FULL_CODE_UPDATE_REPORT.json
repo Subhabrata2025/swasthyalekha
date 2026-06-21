@@ -1,0 +1,10 @@
+{
+  "sanity": {
+    "appointment_panel_has_clinical_button": false,
+    "appointment_panel_has_test_report_button": false,
+    "appointment_public_has_cancel_update": true,
+    "registration_id_input_editable_in_appointment": true
+  },
+  "python_compile": "OK",
+  "jinja_parse": "OK"
+}

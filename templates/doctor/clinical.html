@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% macro section(id,title,fields,master_name="") %}
+<div class="mini-section">
+    <div class="d-flex justify-content-between align-items-center blue-band-sm">
+        <b>{{ title }}</b>
+        <span></span>
+    </div>
+    <div id="{{ id }}_rows"></div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<datalist id="complaint_master_list">{% for x in master_lists.complaints %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="history_master_list">{% for x in master_lists.histories %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="finding_master_list">{% for x in master_lists.findings %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="allergy_master_list">{% for x in master_lists.allergies %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="diagnosis_master_list">{% for x in master_lists.diagnoses %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="test_master_list">{% for x in master_lists.tests %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="diet_master_list">{% for x in master_lists.diets %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="advise_master_list">{% for x in master_lists.advises %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="medicine_master_list">{% for x in master_lists.medicines %}<option value="{{ x.name }}">{% endfor %}</datalist>
+
+<div class="window clinical-small-inputs">
+<div class="window-title">{% if edit_mode %}Update Patient Clinical Visit{% else %}Prescription / Patient Clinical History{% endif %}</div>
+<div class="p-2">
+<div class="row g-2 mb-2">
+<div class="col-md-2"><label>Patient ID</label><input class="form-control" value="{{ patient.registration_no }}" readonly></div>
+<div class="col-md-3"><label>Patient Name</label><input class="form-control" value="{{ patient.name }}" readonly></div>
+<div class="col-md-3"><label>Address</label><input class="form-control" value="{{ patient.address }}" readonly></div>
+<div class="col-md-2"><label>Date of Exam</label><input class="form-control" value="{{ visit.visit_date|safe_date if edit_mode else today }}" readonly></div>
+<div class="col-md-2"><label>Phone</label><input class="form-control" value="{{ patient.mobile }}" readonly></div>
+<div class="col-md-1"><label>Height</label><input id="height" class="form-control" value="{{ visit.height if edit_mode else (patient.height or '') }}"></div>
+<div class="col-md-1"><label>Weight</label><input id="weight" class="form-control" value="{{ visit.weight if edit_mode else (patient.weight or '') }}"></div>
+<div class="col-md-2"><label>BP</label><input id="bp" class="form-control" value="{{ visit.bp if edit_mode else (patient.bp or '') }}"></div>
+<div class="col-md-1"><label>Pulse</label><input id="pulse" class="form-control" value="{{ visit.pulse if edit_mode else (patient.pulse or '') }}"></div>
+<div class="col-md-1"><label>Temp</label><input id="temp" class="form-control" value="{{ visit.temp if edit_mode else (patient.temp or '') }}"></div>
+<div class="col-md-6"><label>Notes</label><input id="notes" class="form-control" value="{{ visit.notes if edit_mode else '' }}"></div>
+</div>
+
+<ul class="nav nav-tabs">
+<li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab1" type="button">Basic Details</button></li>
+<li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab2" type="button">Diagnosis and Test Advised</button></li>
+<li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab3" type="button">Medication</button></li>
+</ul>
+
+<div class="tab-content border bg-white p-3">
+<div class="tab-pane fade show active" id="tab1">
+<div class="row">
+<div class="col-md-6">{{ section("complaints","Chief Complaints","value,duration","complaint_master_list") }}</div>
+<div class="col-md-6">{{ section("histories","Brief History of Patient","value","history_master_list") }}</div>
+<div class="col-md-6">{{ section("findings","Clinical Findings","value","finding_master_list") }}</div>
+<div class="col-md-6">{{ section("allergies","Allergy","value","allergy_master_list") }}</div>
+</div>
+</div>
+<div class="tab-pane fade" id="tab2">
+{{ section("diagnoses","Diagnosis","value,comment","diagnosis_master_list") }}
+{{ section("tests","Test Needed","value,comment,reminder_date","test_master_list") }}
+</div>
+<div class="tab-pane fade" id="tab3">
+<div class="row">
+<div class="col-md-6">{{ section("advises","Advise","value","advise_master_list") }}</div>
+<div class="col-md-6">{{ section("diets","Diet","value","diet_master_list") }}</div>
+</div>
+{{ section("medicines","Medicine","name,dosage,schedule_time,duration,frequency,composition,reminder","medicine_master_list") }}
+</div>
+</div>
+
+<div class="text-end mt-3">
+<button type="button" onclick="saveVisit(false)" class="btn btn-primary">{% if edit_mode %}Update Clinical Details{% else %}Save{% endif %}</button>
+<button type="button" onclick="saveVisit(true)" class="btn btn-success" id="printPreviewBtn">Save & Print Preview</button>
+<a href="{{ url_for('test_report', patient_id=patient.id) }}" class="btn btn-info">Patient Test Report</a>
+<a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">Exit</a>
+</div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const patientId = {{ patient.id }};
+const editMode = {{ 'true' if edit_mode else 'false' }};
+let visitId = {{ visit.id if edit_mode else 'null' }};
+const editData = {{ clinical_data|tojson if edit_mode else '{}' }};
+
+function cleanValue(v) { if (v === null || v === undefined) return ''; return String(v).replaceAll('"', '&quot;'); }
+
+function input(f, v = '', masterName = '') {
+    if (f === 'reminder') {
+        return `<select class="form-select" data-field="${f}"><option value="0" ${String(v) === '0' ? 'selected' : ''}>No</option><option value="1" ${String(v) === '1' ? 'selected' : ''}>Yes</option></select>`;
+    }
+    let t = f.includes('date') ? 'date' : 'text';
+    let listAttr = '';
+    if ((f === 'value' || f === 'name') && masterName) listAttr = `list="${masterName}"`;
+    return `<input type="${t}" class="form-control" data-field="${f}" ${listAttr} placeholder="${f}" value="${cleanValue(v)}">`;
+}
+
+function addRow(id, fields, masterName = '', data = {}) {
+    let recallBtn = editMode ? '' : `<button type="button" class="btn btn-sm btn-light border" onclick="recall('${id}','${fields}','${masterName}')">Recall</button>`;
+    let html = `<div class="row g-1 mb-1 r align-items-end"><div class="col-auto d-flex gap-1 clinical-row-actions"><button type="button" class="btn btn-sm btn-light border" onclick="this.closest('.r').remove()">Delete</button>${recallBtn}<button type="button" class="btn btn-sm btn-danger" onclick="addRow('${id}','${fields}','${masterName}')">Add</button></div>${fields.split(',').map(f => `<div class="col">${input(f, data[f] || '', masterName)}</div>`).join('')}</div>`;
+    document.getElementById(id + '_rows').insertAdjacentHTML('beforeend', html);
+}
+
+function collect(id) {
+    return [...document.querySelectorAll(`#${id}_rows .r`)].map(r => {
+        let o = {};
+        r.querySelectorAll('[data-field]').forEach(e => o[e.dataset.field] = e.value);
+        return o;
+    });
+}
+
+function recall(id, fields, masterName = '') {
+    fetch(`/api/recall/${patientId}/${id}`).then(r => r.json()).then(rows => {
+        document.getElementById(id + '_rows').innerHTML = '';
+        if (!rows.length) { addRow(id, fields, masterName); alert('No previous record found'); return; }
+        rows.forEach(x => addRow(id, fields, masterName, x));
+    });
+}
+
+function saveVisit(printPreview=false) {
+    let data = {
+        patient_id: patientId,
+        visit_id: visitId,
+        height: document.getElementById('height').value,
+        weight: document.getElementById('weight').value,
+        bp: document.getElementById('bp').value,
+        pulse: document.getElementById('pulse').value,
+        temp: document.getElementById('temp').value,
+        notes: document.getElementById('notes').value,
+        complaints: collect('complaints'),
+        histories: collect('histories'),
+        findings: collect('findings'),
+        allergies: collect('allergies'),
+        diagnoses: collect('diagnoses'),
+        tests: collect('tests'),
+        diets: collect('diets'),
+        advises: collect('advises'),
+        medicines: collect('medicines')
+    };
+    fetch('{{ url_for("save_visit") }}', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)})
+    .then(r => r.json()).then(x => {
+        if (x.success) {
+            visitId = x.visit_id;
+            if (printPreview) {
+                // Always open the same visit that was just saved.
+                window.location.href = '/doctor/prescription/' + x.visit_id + '?v=' + Date.now();
+            } else {
+                alert('Clinical details saved successfully. Now click Print Preview to view the same saved record.');
+                // Stay on same form. Do not redirect, otherwise unsaved form state/visit ID may be lost.
+            }
+        } else {
+            alert(x.message || 'Save failed');
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const sections = [
+        ['complaints','value,duration','complaint_master_list'],
+        ['histories','value','history_master_list'],
+        ['findings','value','finding_master_list'],
+        ['allergies','value','allergy_master_list'],
+        ['diagnoses','value,comment','diagnosis_master_list'],
+        ['tests','value,comment,reminder_date','test_master_list'],
+        ['diets','value','diet_master_list'],
+        ['advises','value','advise_master_list'],
+        ['medicines','name,dosage,schedule_time,duration,frequency,composition,reminder','medicine_master_list']
+    ];
+    sections.forEach(s => {
+        const key = s[0], fields = s[1], masterName = s[2];
+        if (editMode && editData[key] && editData[key].length > 0) editData[key].forEach(row => addRow(key, fields, masterName, row));
+        else addRow(key, fields, masterName);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,1 @@
+Only clinical entry and test report design were restored to previous style. Functionality and other changes remain unchanged.

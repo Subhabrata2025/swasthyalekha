@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<datalist id="post_office_list">{% for x in reg_masters.post_offices %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="district_list">{% for x in reg_masters.districts %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="state_list">{% for x in reg_masters.states %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<div class="window edit-registration-small">
+<div class="window-title">Update Patient Registration Details</div>
+<form method="post" class="p-3">
+<div class="row g-3">
+<div class="col-md-3"><label>Patient ID</label><input class="form-control" value="{{ patient.registration_no }}" readonly></div>
+<div class="col-md-3"><label>Patient Name</label><input name="name" class="form-control" value="{{ patient.name }}" required></div>
+<div class="col-md-2"><label>Date of Birth</label><input id="dob" name="dob" type="date" class="form-control" value="{{ patient.dob }}" onchange="calculateAge()"></div>
+<div class="col-md-2"><label>Age</label><input id="age" name="age" class="form-control" value="{{ patient.age }}" readonly></div>
+<div class="col-md-2"><label>Sex</label><select name="gender" class="form-select"><option {% if patient.gender == 'Male' %}selected{% endif %}>Male</option><option {% if patient.gender == 'Female' %}selected{% endif %}>Female</option></select></div>
+<div class="col-md-3"><label>Phone</label><input name="mobile" class="form-control" value="{{ patient.mobile }}" required></div>
+<div class="col-md-3"><label>Email</label><input name="email" class="form-control" value="{{ patient.email }}"></div>
+<div class="col-md-6"><label>Address</label><textarea name="address" class="form-control">{{ patient.address }}</textarea></div>
+<div class="col-md-3"><label>Post Office</label><input list="post_office_list" name="post_office" class="form-control" value="{{ patient.post_office }}"></div>
+<div class="col-md-3"><label>District</label><input list="district_list" name="district" class="form-control" value="{{ patient.district }}"></div>
+<div class="col-md-3"><label>State</label><input list="state_list" name="state" class="form-control" value="{{ patient.state }}"></div>
+<div class="col-md-3"><label>Pin Code</label><input name="pincode" class="form-control" value="{{ patient.pincode }}"></div>
+<div class="col-md-2"><label>Height</label><input name="height" class="form-control" value="{{ patient.height }}"></div>
+<div class="col-md-2"><label>Weight</label><input name="weight" class="form-control" value="{{ patient.weight }}"></div>
+<div class="col-md-2"><label>BP</label><input name="bp" class="form-control" value="{{ patient.bp }}"></div>
+<div class="col-md-2"><label>Pulse</label><input name="pulse" class="form-control" value="{{ patient.pulse }}"></div>
+<div class="col-md-2"><label>Temp</label><input name="temp" class="form-control" value="{{ patient.temp }}"></div>
+</div>
+<div class="text-end mt-3"><button class="btn btn-primary">Update</button><a href="{{ url_for('clinical_form', patient_id=patient.id) }}" class="btn btn-secondary">Back</a></div>
+</form>
+</div>
+<script>
+function calculateAge(){
+    const dob = document.getElementById('dob').value;
+    if(!dob) return;
+    const d = new Date(dob), t = new Date();
+    let age = t.getFullYear() - d.getFullYear();
+    const m = t.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && t.getDate() < d.getDate())) age--;
+    document.getElementById('age').value = age;
+}
+document.addEventListener('DOMContentLoaded', calculateAge);
+</script>
+{% endblock %}

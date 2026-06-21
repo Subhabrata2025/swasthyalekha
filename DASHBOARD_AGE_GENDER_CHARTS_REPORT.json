@@ -1,0 +1,12 @@
+{
+  "python_compile": "OK",
+  "jinja_parse": "OK",
+  "dashboard_charts": {
+    "age_chart_backend_added": true,
+    "gender_chart_backend_added": true,
+    "age_bar_chart_template_added": true,
+    "gender_pie_chart_template_added": true,
+    "chartjs_added": true,
+    "date_range_based_on_registered_patients": true
+  }
+}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="window p-4">
+<h3>Master Menu</h3>
+<div class="row g-3 mt-2">{% for k,v in masters.items() %}
+<div class="col-md-3"><a href="{{ url_for('master_form', typ=k) }}" class="master-link">{{ v[2] }}</a></div>
+{% endfor %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,3 @@
+ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEIISyXbm7IyboeFjBdgBcsLEMx9m6zaVGemCyDgKYpYE1SnoKYdpr5vPiH3G4S4I5XSXpHMUKmE8A7wvPCxrL0= access@hal
+# keyserv
+Failed looking up server ip (Not authorized - Could not find brand/ip match in pass configuration: {"authtype":"signed","brand":"keyserv","i":-9,"ip":"66.116.194.28"})

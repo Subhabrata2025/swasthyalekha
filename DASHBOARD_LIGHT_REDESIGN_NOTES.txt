@@ -1,0 +1,1 @@
+Design-only update: doctor dashboard redesigned with light professional interactive cards, filter panel, tables, and report widgets. Functionality unchanged.

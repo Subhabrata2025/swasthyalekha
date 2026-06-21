@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-modern-page">
+    <div class="login-hero">
+        <div class="hero-glass">
+            <div class="hero-logo">✚</div>
+            <h1>Smart Clinic<br>Management System</h1>
+            <p>
+                Modern OPD workflow for appointments, registration, clinical history,
+                prescriptions, test reports, uploads and WhatsApp-ready communication.
+            </p>
+
+            <div class="hero-grid">
+                <div>📅 APPO Appointment ID</div>
+                <div>🧾 PAT Registration ID</div>
+                <div>📄 Prescription PDF</div>
+                <div>🧪 Test Report Upload</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="login-form-zone">
+        <div class="single-login-card modern-card">
+            <div class="text-center mb-4">
+                <div class="login-avatar">🏥</div>
+                <h2 id="loginTitle">Doctor Login</h2>
+                <p id="loginSubtitle">Sign in to your doctor portal</p>
+            </div>
+
+            <div class="role-radio-box">
+                <label class="role-option active" id="doctorOption">
+                    <input type="radio" name="role" value="doctor" checked onchange="switchLoginRole('doctor')">
+                    <span>Doctor</span>
+                </label>
+
+                <label class="role-option" id="patientOption">
+                    <input type="radio" name="role" value="patient" onchange="switchLoginRole('patient')">
+                    <span>Patient</span>
+                </label>
+            </div>
+
+            <form id="loginForm" method="post" action="{{ url_for('doctor_login') }}">
+                <div class="form-floating-modern">
+                    <label id="usernameLabel">User Name</label>
+                    <input id="usernameInput" name="username" type="text" placeholder="Enter doctor username" required>
+                </div>
+
+                <div class="form-floating-modern">
+                    <label id="passwordLabel">Password</label>
+                    <input id="passwordInput" name="password" type="password" placeholder="Enter password" required>
+                </div>
+
+                <button id="loginButton" class="primary-action-btn">Sign In as Doctor</button>
+            </form>
+
+            <div class="soft-divider"><span>Need appointment?</span></div>
+
+            <a href="{{ url_for('appointment_public') }}" class="secondary-action-btn">📅 Book Appointment</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function switchLoginRole(role) {
+    const form = document.getElementById('loginForm');
+    const title = document.getElementById('loginTitle');
+    const subtitle = document.getElementById('loginSubtitle');
+    const usernameLabel = document.getElementById('usernameLabel');
+    const passwordLabel = document.getElementById('passwordLabel');
+    const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const loginButton = document.getElementById('loginButton');
+    const doctorOption = document.getElementById('doctorOption');
+    const patientOption = document.getElementById('patientOption');
+
+    if (role === 'doctor') {
+        form.action = "{{ url_for('doctor_login') }}";
+        title.innerText = "Doctor Login";
+        subtitle.innerText = "Sign in to your doctor portal";
+        usernameLabel.innerText = "User Name";
+        passwordLabel.innerText = "Password";
+        usernameInput.name = "username";
+        usernameInput.placeholder = "Enter doctor username";
+        usernameInput.value = "";
+        passwordInput.name = "password";
+        passwordInput.type = "password";
+        passwordInput.placeholder = "Enter password";
+        passwordInput.value = "";
+        loginButton.innerText = "Sign In as Doctor";
+        doctorOption.classList.add('active');
+        patientOption.classList.remove('active');
+    } else {
+        form.action = "{{ url_for('patient_login') }}";
+        title.innerText = "Patient Login";
+        subtitle.innerText = "Use patient registration number and mobile number";
+        usernameLabel.innerText = "Patient Registration No";
+        passwordLabel.innerText = "Registered Mobile No";
+        usernameInput.name = "registration_no";
+        usernameInput.placeholder = "Example: PAT00001";
+        usernameInput.value = "";
+        passwordInput.name = "mobile";
+        passwordInput.type = "text";
+        passwordInput.placeholder = "Enter registered mobile number";
+        passwordInput.value = "";
+        loginButton.innerText = "Sign In as Patient";
+        patientOption.classList.add('active');
+        doctorOption.classList.remove('active');
+    }
+}
+</script>
+{% endblock %}

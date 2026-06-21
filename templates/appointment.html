@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block content %}
+<datalist id="post_office_list">{% for x in reg_masters.post_offices %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="district_list">{% for x in reg_masters.districts %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="state_list">{% for x in reg_masters.states %}<option value="{{ x.name }}">{% endfor %}</datalist>
+
+<div class="compact-page">
+    <div class="compact-header">
+        <div>
+            <h3>Appointment Booking</h3>
+            <p>Book, update or cancel appointment</p>
+        </div>
+        <a href="{{ url_for('index') }}" class="btn btn-sm btn-secondary">Exit</a>
+    </div>
+
+    <div class="appointment-top-panels">
+    <div class="compact-card">
+        <div class="compact-card-title">Cancel / Update Prior Appointment</div>
+
+        <form method="post" class="compact-grid compact-grid-4 mb-2">
+            <input type="hidden" name="mode" value="find_appointment">
+            <div>
+                <label>Appointment ID</label>
+                <input name="appointment_no" class="form-control compact-input" placeholder="APPO00001">
+            </div>
+            <div>
+                <label>Registered Mobile</label>
+                <input name="appointment_mobile" class="form-control compact-input" placeholder="Mobile No">
+            </div>
+            <div class="compact-action">
+                <button class="btn btn-sm btn-info w-100">Find</button>
+            </div>
+        </form>
+
+        {% if appointment %}
+        <form method="post" class="compact-grid compact-grid-6 mt-2">
+            <input type="hidden" name="mode" value="update_appointment">
+            <input type="hidden" name="appointment_no" value="{{ appointment.appointment_no }}">
+            <input type="hidden" name="appointment_mobile" value="{{ appointment.mobile }}">
+
+            <div>
+                <label>APPO ID</label>
+                <input class="form-control compact-input" value="{{ appointment.appointment_no }}" readonly>
+            </div>
+            <div>
+                <label>Patient</label>
+                <input class="form-control compact-input" value="{{ appointment.patient_name }}" readonly>
+            </div>
+            <div>
+                <label>Doctor</label>
+                <select name="doctor_id" class="form-select compact-input">
+                    {% for d in doctors %}
+                    <option value="{{ d.id }}" {% if d.id == appointment.doctor_id %}selected{% endif %}>{{ d.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>New Date</label>
+                <input name="appointment_date" type="date" value="{{ appointment.appointment_date }}" class="form-control compact-input" required>
+            </div>
+            <div>
+                <label>New Time</label>
+                <input name="appointment_time" type="time" value="{{ appointment.appointment_time|safe_date('%H:%M') }}" class="form-control compact-input">
+            </div>
+            <div>
+                <label>Slot</label>
+                <select name="slot" class="form-select compact-input">
+                    <option {% if appointment.slot == 'Morning' %}selected{% endif %}>Morning</option>
+                    <option {% if appointment.slot == 'Afternoon' %}selected{% endif %}>Afternoon</option>
+                    <option {% if appointment.slot == 'Evening' %}selected{% endif %}>Evening</option>
+                </select>
+            </div>
+            <div class="compact-col-span-3">
+                <label>Reason</label>
+                <input name="reason" value="{{ appointment.reason }}" class="form-control compact-input">
+            </div>
+            <div class="compact-action">
+                <button class="btn btn-sm btn-warning w-100">Update</button>
+            </div>
+        </form>
+
+        <form method="post" class="mt-2" onsubmit="return confirm('Cancel this appointment? This will remove it from appointment list.')">
+            <input type="hidden" name="mode" value="cancel_appointment">
+            <input type="hidden" name="appointment_no" value="{{ appointment.appointment_no }}">
+            <input type="hidden" name="appointment_mobile" value="{{ appointment.mobile }}">
+            <button class="btn btn-sm btn-danger">Cancel Appointment</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="compact-card">
+        <div class="compact-card-title">Existing Patient Search</div>
+        <form method="post" class="compact-grid compact-grid-4">
+            <input type="hidden" name="mode" value="search">
+            <div>
+                <label>Registration No</label>
+                <input name="registration_no" class="form-control compact-input" placeholder="PAT00001">
+            </div>
+            <div>
+                <label>Mobile No</label>
+                <input name="mobile" class="form-control compact-input" placeholder="Registered mobile">
+            </div>
+            <div class="compact-action">
+                <button class="btn btn-sm btn-primary w-100">Search</button>
+            </div>
+        </form>
+    </div>
+
+    </div>
+
+    <div class="compact-card">
+        <div class="compact-card-title">New Appointment <span>APPO ID & PAT ID auto generated</span></div>
+
+        <form method="post" id="newAppointmentForm">
+            <input type="hidden" name="mode" value="save">
+            {% if patient %}<input type="hidden" name="existing_registration_no" value="{{ patient.registration_no }}">{% endif %}
+
+            <div class="compact-section-title">Patient Information</div>
+            <div class="compact-grid compact-grid-6">
+                <div>
+                    <label>Patient ID</label>
+                    <input value="{{ patient.registration_no if patient else 'AUTO GENERATED' }}" class="form-control compact-input" readonly>
+                </div>
+                <div class="compact-col-span-2">
+                    <label>Name *</label>
+                    <input name="name" value="{{ patient.name if patient else '' }}" class="form-control compact-input" required>
+                </div>
+                <div>
+                    <label>DOB</label>
+                    <input id="dob" name="dob" type="date" value="{{ patient.dob if patient else '' }}" class="form-control compact-input" onchange="calculateAge()">
+                </div>
+                <div>
+                    <label>Age</label>
+                    <input id="age" name="age" value="{{ patient.age if patient else '' }}" class="form-control compact-input" readonly>
+                </div>
+                <div>
+                    <label>Sex</label>
+                    <select name="gender" class="form-select compact-input">
+                        <option>Male</option>
+                        <option>Female</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Phone *</label>
+                    <input name="mobile" value="{{ patient.mobile if patient else '' }}" class="form-control compact-input" required>
+                </div>
+                <div>
+                    <label>Email</label>
+                    <input name="email" value="{{ patient.email if patient else '' }}" class="form-control compact-input">
+                </div>
+                <div class="compact-col-span-4">
+                    <label>Address</label>
+                    <input name="address" value="{{ patient.address if patient else '' }}" class="form-control compact-input">
+                </div>
+                <div>
+                    <label>Post Office</label>
+                    <input list="post_office_list" name="post_office" value="{{ patient.post_office if patient else '' }}" class="form-control compact-input">
+                </div>
+                <div>
+                    <label>District</label>
+                    <input list="district_list" name="district" value="{{ patient.district if patient else '' }}" class="form-control compact-input">
+                </div>
+                <div>
+                    <label>State</label>
+                    <input list="state_list" name="state" value="{{ patient.state if patient else '' }}" class="form-control compact-input">
+                </div>
+                <div>
+                    <label>PIN</label>
+                    <input name="pincode" value="{{ patient.pincode if patient else '' }}" class="form-control compact-input">
+                </div>
+            </div>
+
+            <div class="compact-section-title">Appointment Information</div>
+            <div class="compact-grid compact-grid-6">
+                <div class="compact-col-span-2">
+                    <label>Doctor</label>
+                    <select name="doctor_id" class="form-select compact-input">
+                        {% for d in doctors %}
+                        <option value="{{ d.id }}">{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>Date *</label>
+                    <input name="appointment_date" type="date" class="form-control compact-input" value="{{ today }}" required>
+                </div>
+                <div>
+                    <label>Time</label>
+                    <input name="appointment_time" type="time" class="form-control compact-input">
+                </div>
+                <div>
+                    <label>Slot</label>
+                    <select name="slot" class="form-select compact-input">
+                        <option>Morning</option>
+                        <option>Afternoon</option>
+                        <option>Evening</option>
+                    </select>
+                </div>
+                <div class="compact-col-span-6">
+                    <label>Reference / Reason</label>
+                    <input name="reason" class="form-control compact-input">
+                </div>
+            </div>
+
+            <div class="compact-footer">
+                <button class="btn btn-sm btn-primary px-4">Save Appointment</button>
+                <a href="{{ url_for('index') }}" class="btn btn-sm btn-secondary px-4">Exit</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function calculateAge(){
+    const dob = document.getElementById('dob').value;
+    if(!dob) return;
+    const d = new Date(dob), t = new Date();
+    let age = t.getFullYear() - d.getFullYear();
+    const m = t.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && t.getDate() < d.getDate())) age--;
+    document.getElementById('age').value = age;
+}
+function validateAppointmentDateTime(form){
+    const d = form.querySelector('[name="appointment_date"]')?.value;
+    const t = form.querySelector('[name="appointment_time"]')?.value || "23:59";
+    if(!d) return true;
+    const selected = new Date(d + "T" + t);
+    if(selected < new Date()){
+        alert("Appointment date and time cannot be less than current system date/time.");
+        return false;
+    }
+    return true;
+}
+document.querySelectorAll('form').forEach(form => {
+    form.addEventListener('submit', function(e){
+        if(form.querySelector('[name="appointment_date"]') && !validateAppointmentDateTime(form)) e.preventDefault();
+    });
+});
+document.querySelectorAll('[name="appointment_date"]').forEach(x => x.min = new Date().toISOString().split('T')[0]);
+document.addEventListener('DOMContentLoaded', calculateAge);
+</script>
+{% endblock %}

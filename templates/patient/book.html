@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="window p-3">
+<h4>Book Appointment</h4>
+<form method="post" class="row g-3">
+<div class="col-md-3"><label>Doctor</label><select name="doctor_id" class="form-select">{% for d in doctors %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select></div>
+<div class="col-md-3"><label>Date</label><input type="date" name="appointment_date" value="{{ today }}" class="form-control"></div>
+<div class="col-md-2"><label>Time</label><input type="time" name="appointment_time" class="form-control"></div>
+<div class="col-md-2"><label>Slot</label><select name="slot" class="form-select"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
+<div class="col-md-6"><label>Reason</label><input name="reason" class="form-control"></div>
+<div class="col-md-2 align-self-end"><button class="btn btn-primary">Book</button></div>
+</form>
+</div>
+
+<script>
+function validateAppointmentDateTime(){
+    const d = document.querySelector('[name="appointment_date"]').value;
+    const t = document.querySelector('[name="appointment_time"]').value || "23:59";
+    if(!d) return true;
+    const selected = new Date(d + "T" + t);
+    if(selected < new Date()){
+        alert("Appointment date and time cannot be less than current system date/time.");
+        return false;
+    }
+    return true;
+}
+document.querySelector('form').addEventListener('submit', function(e){
+    if(!validateAppointmentDateTime()) e.preventDefault();
+});
+const apptDate = document.querySelector('[name="appointment_date"]');
+if(apptDate){ apptDate.min = new Date().toISOString().split('T')[0]; }
+</script>
+{% endblock %}

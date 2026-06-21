@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="window"><div class="window-title">{{ title }}</div>
+<form method="post" class="p-3 row g-2">
+<input type="hidden" name="action" value="add">
+<div class="col-md-10"><input name="name" class="form-control" placeholder="{{ title }}" required></div>
+<div class="col-md-2"><button class="btn btn-primary">Save</button></div>
+</form>
+<table class="table table-bordered bg-white m-3 w-auto">
+<thead><tr><th>ID</th><th>Name</th><th>Action</th></tr></thead>
+<tbody>{% for r in rows %}
+<tr><td>{{ r.id }}</td><td><form method="post" class="d-flex gap-2"><input type="hidden" name="action" value="update"><input type="hidden" name="id" value="{{ r.id }}"><input class="form-control" name="name" value="{{ r[col] }}"><button class="btn btn-sm btn-primary">Update</button></form></td><td><form method="post"><input type="hidden" name="id" value="{{ r.id }}">{% if r.is_active %}<input type="hidden" name="action" value="delete"><button class="btn btn-sm btn-danger">Delete</button>{% else %}<input type="hidden" name="action" value="restore"><button class="btn btn-sm btn-success">Restore</button>{% endif %}</form></td></tr>
+{% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}

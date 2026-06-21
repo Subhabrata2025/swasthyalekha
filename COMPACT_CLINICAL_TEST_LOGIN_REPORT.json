@@ -1,0 +1,13 @@
+{
+  "python_compile": "OK",
+  "jinja_parse": "OK",
+  "login_default_removed": {
+    "admin_value_removed": true,
+    "password_value_removed": true
+  },
+  "design_only_changes": {
+    "clinical_compact_class": true,
+    "doctor_test_compact": true,
+    "patient_test_compact": true
+  }
+}

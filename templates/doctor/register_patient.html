@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block content %}
+<datalist id="post_office_list">{% for x in reg_masters.post_offices %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="district_list">{% for x in reg_masters.districts %}<option value="{{ x.name }}">{% endfor %}</datalist>
+<datalist id="state_list">{% for x in reg_masters.states %}<option value="{{ x.name }}">{% endfor %}</datalist>
+
+<div class="compact-page">
+    <div class="compact-header">
+        <div>
+            <h3>
+                {% if appointment %}Register From Appointment: {{ appointment.appointment_no }}
+                {% elif review_mode %}Review Patient Registration
+                {% else %}Patient Registration{% endif %}
+            </h3>
+            <p>Compact registration form</p>
+        </div>
+        <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-sm btn-secondary">Exit</a>
+    </div>
+
+    {% if not appointment %}
+    <div class="compact-card">
+        <div class="compact-card-title">Registration Type</div>
+        <form method="post" class="compact-grid compact-grid-4">
+            <input type="hidden" name="mode" value="search_review">
+            <div>
+                <label>Type</label>
+                <select class="form-select compact-input" id="regMode" onchange="toggleReviewBox()">
+                    <option value="new" {% if not review_mode %}selected{% endif %}>New Patient</option>
+                    <option value="review" {% if review_mode %}selected{% endif %}>Review Patient</option>
+                </select>
+            </div>
+            <div class="review-box compact-col-span-2" style="display:{% if review_mode %}block{% else %}none{% endif %};">
+                <label>Existing Patient ID / Mobile No</label>
+                <input name="review_patient_id" class="form-control compact-input" placeholder="PAT00001 / Mobile No">
+            </div>
+            <div class="review-box compact-action" style="display:{% if review_mode %}block{% else %}none{% endif %};">
+                <button class="btn btn-sm btn-warning w-100">Search</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="compact-card">
+        <div class="compact-card-title">
+            Patient Details
+            {% if appointment %}<span>Opened from {{ appointment.appointment_no }}</span>{% endif %}
+        </div>
+
+        {% if appointment %}
+        <div class="alert alert-info py-2 mb-2">
+            Save this form to register the appointment patient for today.
+        </div>
+        {% endif %}
+
+        <form method="post">
+            <input type="hidden" name="mode" value="{% if review_mode %}review_save{% else %}new{% endif %}">
+            <input type="hidden" name="patient_id" value="{{ patient.id if patient else '' }}">
+
+            <div class="compact-section-title">Basic Information</div>
+            <div class="compact-grid compact-grid-6">
+                <div>
+                    <label>Patient ID</label>
+                    <input class="form-control compact-input" value="{{ patient.registration_no if patient else 'AUTO GENERATED' }}" readonly>
+                </div>
+                <div class="compact-col-span-2">
+                    <label>Patient Name</label>
+                    <input name="name" class="form-control compact-input" value="{{ patient.name if patient else '' }}" required>
+                </div>
+                <div>
+                    <label>DOB</label>
+                    <input id="dob" name="dob" type="date" class="form-control compact-input" value="{{ patient.dob if patient else '' }}" onchange="calculateAge()">
+                </div>
+                <div>
+                    <label>Age</label>
+                    <input id="age" name="age" class="form-control compact-input" value="{{ patient.age if patient else '' }}" readonly>
+                </div>
+                <div>
+                    <label>Sex</label>
+                    <select name="gender" class="form-select compact-input">
+                        <option {% if patient and patient.gender == 'Male' %}selected{% endif %}>Male</option>
+                        <option {% if patient and patient.gender == 'Female' %}selected{% endif %}>Female</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Phone</label>
+                    <input name="mobile" class="form-control compact-input" value="{{ patient.mobile if patient else '' }}" required>
+                </div>
+                <div>
+                    <label>Email</label>
+                    <input name="email" class="form-control compact-input" value="{{ patient.email if patient else '' }}">
+                </div>
+            </div>
+
+            <div class="compact-section-title">Address</div>
+            <div class="compact-grid compact-grid-6">
+                <div class="compact-col-span-3">
+                    <label>Address</label>
+                    <input name="address" class="form-control compact-input" value="{{ patient.address if patient else '' }}">
+                </div>
+                <div>
+                    <label>Post Office</label>
+                    <input list="post_office_list" name="post_office" class="form-control compact-input" value="{{ patient.post_office if patient else '' }}">
+                </div>
+                <div>
+                    <label>District</label>
+                    <input list="district_list" name="district" class="form-control compact-input" value="{{ patient.district if patient else '' }}">
+                </div>
+                <div>
+                    <label>State</label>
+                    <input list="state_list" name="state" class="form-control compact-input" value="{{ patient.state if patient else '' }}">
+                </div>
+                <div>
+                    <label>PIN</label>
+                    <input name="pincode" class="form-control compact-input" value="{{ patient.pincode if patient else '' }}">
+                </div>
+            </div>
+
+            <div class="compact-section-title">Vitals</div>
+            <div class="compact-grid compact-grid-6">
+                <div>
+                    <label>Height</label>
+                    <input name="height" class="form-control compact-input" value="{{ patient.height if patient else '' }}">
+                </div>
+                <div>
+                    <label>Weight</label>
+                    <input name="weight" class="form-control compact-input" value="{{ patient.weight if patient else '' }}">
+                </div>
+                <div>
+                    <label>BP</label>
+                    <input name="bp" class="form-control compact-input" value="{{ patient.bp if patient else '' }}">
+                </div>
+                <div>
+                    <label>Pulse</label>
+                    <input name="pulse" class="form-control compact-input" value="{{ patient.pulse if patient else '' }}">
+                </div>
+                <div>
+                    <label>Temp</label>
+                    <input name="temp" class="form-control compact-input" value="{{ patient.temp if patient else '' }}">
+                </div>
+            </div>
+
+            <div class="compact-footer">
+                <button class="btn btn-sm btn-primary px-4">
+                    {% if appointment %}Register Patient{% elif review_mode %}Save Review{% else %}Save Patient{% endif %}
+                </button>
+                <a class="btn btn-sm btn-secondary px-4" href="{{ url_for('doctor_dashboard') }}">Exit</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function calculateAge(){
+    const dob = document.getElementById('dob').value;
+    if(!dob) return;
+    const d = new Date(dob), t = new Date();
+    let age = t.getFullYear() - d.getFullYear();
+    const m = t.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && t.getDate() < d.getDate())) age--;
+    document.getElementById('age').value = age;
+}
+function toggleReviewBox(){
+    const mode = document.getElementById('regMode').value;
+    document.querySelectorAll('.review-box').forEach(x => x.style.display = mode === 'review' ? 'block' : 'none');
+}
+document.addEventListener('DOMContentLoaded', calculateAge);
+</script>
+{% endblock %}

@@ -1,0 +1,9 @@
+{
+  "python_compile": "OK",
+  "jinja_parse": "OK",
+  "clinical_button": {
+    "patient_test_report_button_added": true,
+    "route_kept_existing": true,
+    "functionality_unchanged": true
+  }
+}

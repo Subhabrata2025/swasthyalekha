@@ -1,0 +1,9 @@
+{
+  "python_compile": "OK",
+  "jinja_parse": "OK",
+  "changes": {
+    "delete_and_add_same_row": true,
+    "add_highlighted": true,
+    "delete_light": true
+  }
+}

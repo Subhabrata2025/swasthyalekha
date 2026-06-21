@@ -1,0 +1,10 @@
+{
+  "python_compile": "OK",
+  "jinja_parse": "OK",
+  "undone_design": {
+    "clinical_compact_removed": true,
+    "doctor_test_compact_removed": true,
+    "patient_test_compact_removed": true,
+    "login_default_username_still_removed": true
+  }
+}

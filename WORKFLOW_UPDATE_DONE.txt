@@ -1,0 +1,22 @@
+Workflow changes completed:
+
+1. Public Appointment screen:
+- Added Find Appointment by Appointment ID + registered mobile.
+- Added Update Appointment Date/Time/Doctor/Slot/Reason.
+- Added Cancel Appointment.
+- Save Appointment stays on the same form.
+- Exit goes to main login screen.
+
+2. Doctor Registration:
+- Save/Register stays on registration form.
+- Exit returns to Doctor Dashboard.
+
+3. Doctor Clinical Entry:
+- Save stays on clinical form.
+- Print Preview still opens prescription.
+- Exit returns to Doctor Dashboard.
+
+4. Doctor Dashboard Appointment List:
+- Removed Clinical button from Appointment List.
+- Removed Test Report button from Appointment List.
+- Only Register button remains there.

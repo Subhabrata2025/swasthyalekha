@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="window p-3">
+<h4>Update Appointment</h4>
+<form method="post" class="row g-3">
+<div class="col-md-3">
+<label>Appointment ID</label>
+<input class="form-control" value="{{ appointment.appointment_no }}" readonly>
+</div>
+<div class="col-md-3">
+<label>Doctor</label>
+<select name="doctor_id" class="form-select">
+{% for d in doctors %}
+<option value="{{ d.id }}" {% if d.id == appointment.doctor_id %}selected{% endif %}>{{ d.name }}</option>
+{% endfor %}
+</select>
+</div>
+<div class="col-md-3">
+<label>Date</label>
+<input id="appointment_date" type="date" name="appointment_date" value="{{ appointment.appointment_date }}" class="form-control" required>
+</div>
+<div class="col-md-3">
+<label>Time</label>
+<input id="appointment_time" type="time" name="appointment_time" value="{{ appointment.appointment_time|safe_date('%H:%M') }}" class="form-control">
+</div>
+<div class="col-md-3">
+<label>Slot</label>
+<select name="slot" class="form-select">
+<option {% if appointment.slot == 'Morning' %}selected{% endif %}>Morning</option>
+<option {% if appointment.slot == 'Afternoon' %}selected{% endif %}>Afternoon</option>
+<option {% if appointment.slot == 'Evening' %}selected{% endif %}>Evening</option>
+</select>
+</div>
+<div class="col-md-9">
+<label>Reason</label>
+<input name="reason" value="{{ appointment.reason }}" class="form-control">
+</div>
+<div class="col-12 text-end">
+<button class="btn btn-primary">Update Appointment</button>
+<a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary">Exit</a>
+</div>
+</form>
+</div>
+<script>
+function validateAppointmentDateTime(){
+    const d = document.getElementById('appointment_date').value;
+    const t = document.getElementById('appointment_time').value || "23:59";
+    if(!d) return true;
+    const selected = new Date(d + "T" + t);
+    if(selected < new Date()){
+        alert("Appointment date and time cannot be less than current system date/time.");
+        return false;
+    }
+    return true;
+}
+document.querySelector('form').addEventListener('submit', function(e){ if(!validateAppointmentDateTime()) e.preventDefault(); });
+document.getElementById('appointment_date').min = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}
